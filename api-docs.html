@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ThreadHive API Documentation</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #0f1117;
+      color: #e1e4e8;
+      line-height: 1.6;
+    }
+
+    header {
+      background: linear-gradient(135deg, #ff4500 0%, #ff6534 100%);
+      padding: 40px 48px;
+      box-shadow: 0 4px 20px rgba(255, 69, 0, 0.3);
+    }
+
+    header h1 { font-size: 2.2rem; font-weight: 700; color: #fff; }
+    header p { color: rgba(255,255,255,0.85); margin-top: 6px; font-size: 1rem; }
+
+    .badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.2);
+      color: #fff;
+      font-size: 0.75rem;
+      padding: 3px 10px;
+      border-radius: 20px;
+      margin-top: 10px;
+      margin-right: 6px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    .layout {
+      display: flex;
+      min-height: calc(100vh - 140px);
+    }
+
+    nav {
+      width: 240px;
+      flex-shrink: 0;
+      background: #161b22;
+      border-right: 1px solid #21262d;
+      padding: 24px 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    nav .nav-section {
+      padding: 6px 20px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #8b949e;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-top: 16px;
+    }
+
+    nav a {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 20px;
+      color: #c9d1d9;
+      text-decoration: none;
+      font-size: 0.88rem;
+      transition: background 0.15s;
+      border-left: 3px solid transparent;
+    }
+
+    nav a:hover {
+      background: #21262d;
+      border-left-color: #ff4500;
+      color: #fff;
+    }
+
+    nav a .method-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    main {
+      flex: 1;
+      padding: 40px 48px;
+      max-width: 960px;
+    }
+
+    section { margin-bottom: 60px; }
+
+    .section-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #fff;
+      border-bottom: 2px solid #21262d;
+      padding-bottom: 12px;
+      margin-bottom: 24px;
+    }
+
+    .endpoint {
+      background: #161b22;
+      border: 1px solid #21262d;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      overflow: hidden;
+      transition: border-color 0.15s;
+    }
+
+    .endpoint:hover { border-color: #444d56; }
+
+    .endpoint-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 20px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .method {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      min-width: 60px;
+      text-align: center;
+      letter-spacing: 0.5px;
+    }
+
+    .GET    { background: #1a4731; color: #3fb950; border: 1px solid #238636; }
+    .POST   { background: #1c2f4f; color: #79c0ff; border: 1px solid #1f6feb; }
+    .PUT    { background: #3d2e00; color: #e3b341; border: 1px solid #9e6a03; }
+    .DELETE { background: #3d1515; color: #f85149; border: 1px solid #da3633; }
+
+    .endpoint-path {
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 0.92rem;
+      color: #c9d1d9;
+      flex: 1;
+    }
+
+    .lock-icon {
+      font-size: 0.75rem;
+      background: #21262d;
+      padding: 3px 8px;
+      border-radius: 12px;
+      color: #8b949e;
+    }
+
+    .endpoint-body {
+      border-top: 1px solid #21262d;
+      padding: 18px 20px;
+      display: none;
+    }
+
+    .endpoint-body.open { display: block; }
+
+    .desc { color: #8b949e; font-size: 0.9rem; margin-bottom: 14px; }
+
+    .sub-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #8b949e;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin: 14px 0 8px;
+    }
+
+    pre {
+      background: #0d1117;
+      border: 1px solid #21262d;
+      border-radius: 8px;
+      padding: 14px 16px;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 0.83rem;
+      color: #c9d1d9;
+      overflow-x: auto;
+      line-height: 1.5;
+    }
+
+    .key   { color: #79c0ff; }
+    .str   { color: #a5d6ff; }
+    .num   { color: #f2cc60; }
+    .bool  { color: #ff7b72; }
+    .null  { color: #8b949e; }
+
+    .schema-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+      margin-top: 4px;
+    }
+
+    .schema-card {
+      background: #0d1117;
+      border: 1px solid #21262d;
+      border-radius: 8px;
+      padding: 16px;
+    }
+
+    .schema-card h4 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #ff4500;
+      margin-bottom: 10px;
+    }
+
+    .field {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: 5px 0;
+      border-bottom: 1px solid #21262d;
+      font-size: 0.82rem;
+      gap: 12px;
+    }
+
+    .field:last-child { border-bottom: none; }
+
+    .field-name { color: #79c0ff; font-family: monospace; }
+    .field-type { color: #8b949e; font-style: italic; }
+    .field-note { color: #3fb950; font-size: 0.75rem; }
+
+    .arch-flow {
+      background: #0d1117;
+      border: 1px solid #21262d;
+      border-radius: 10px;
+      padding: 24px;
+      font-family: monospace;
+      font-size: 0.85rem;
+      line-height: 2;
+      color: #c9d1d9;
+    }
+
+    .arch-flow .step { color: #79c0ff; }
+    .arch-flow .arrow { color: #444d56; }
+    .arch-flow .note  { color: #8b949e; font-size: 0.78rem; }
+
+    .stack-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 12px;
+    }
+
+    .stack-item {
+      background: #161b22;
+      border: 1px solid #21262d;
+      border-radius: 8px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .stack-item .tech { font-weight: 700; color: #fff; font-size: 0.95rem; }
+    .stack-item .ver  { font-size: 0.78rem; color: #8b949e; margin-top: 4px; }
+
+    .env-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    .env-table th {
+      text-align: left;
+      padding: 10px 14px;
+      background: #21262d;
+      color: #8b949e;
+      font-weight: 600;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+    }
+
+    .env-table td {
+      padding: 10px 14px;
+      border-bottom: 1px solid #21262d;
+    }
+
+    .env-table td:first-child {
+      font-family: monospace;
+      color: #79c0ff;
+    }
+
+    .env-table td:last-child { color: #8b949e; }
+
+    .required-pill {
+      background: #3d1515;
+      color: #f85149;
+      font-size: 0.7rem;
+      padding: 2px 7px;
+      border-radius: 10px;
+      font-weight: 600;
+    }
+
+    .optional-pill {
+      background: #1a3240;
+      color: #79c0ff;
+      font-size: 0.7rem;
+      padding: 2px 7px;
+      border-radius: 10px;
+      font-weight: 600;
+    }
+
+    .chevron {
+      margin-left: auto;
+      color: #444d56;
+      font-size: 0.75rem;
+      transition: transform 0.2s;
+    }
+
+    .chevron.open { transform: rotate(180deg); }
+
+    @media (max-width: 768px) {
+      nav { display: none; }
+      main { padding: 20px; }
+      header { padding: 24px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>ThreadHive API</h1>
+  <p>Reddit-like backend — threads, subreddits, comments & voting</p>
+  <span class="badge">Node.js + Express 5</span>
+  <span class="badge">MongoDB + Mongoose</span>
+  <span class="badge">JWT Auth</span>
+  <span class="badge">Base URL: http://localhost:3000</span>
+</header>
+
+<div class="layout">
+
+  <nav>
+    <div class="nav-section">Auth</div>
+    <a href="#auth"><span class="method-dot" style="background:#3fb950"></span>Register</a>
+    <a href="#auth"><span class="method-dot" style="background:#79c0ff"></span>Login</a>
+
+    <div class="nav-section">Threads</div>
+    <a href="#threads"><span class="method-dot" style="background:#3fb950"></span>Get All</a>
+    <a href="#threads"><span class="method-dot" style="background:#3fb950"></span>Get by ID</a>
+    <a href="#threads"><span class="method-dot" style="background:#79c0ff"></span>Create</a>
+    <a href="#threads"><span class="method-dot" style="background:#e3b341"></span>Update</a>
+    <a href="#threads"><span class="method-dot" style="background:#f85149"></span>Delete</a>
+
+    <div class="nav-section">Subreddits</div>
+    <a href="#subreddits"><span class="method-dot" style="background:#3fb950"></span>Get All</a>
+    <a href="#subreddits"><span class="method-dot" style="background:#79c0ff"></span>Create</a>
+    <a href="#subreddits"><span class="method-dot" style="background:#3fb950"></span>Get + Threads</a>
+
+    <div class="nav-section">Comments</div>
+    <a href="#comments"><span class="method-dot" style="background:#3fb950"></span>By Thread</a>
+    <a href="#comments"><span class="method-dot" style="background:#79c0ff"></span>Add Comment</a>
+
+    <div class="nav-section">Votes</div>
+    <a href="#votes"><span class="method-dot" style="background:#79c0ff"></span>Thread Votes</a>
+    <a href="#votes"><span class="method-dot" style="background:#79c0ff"></span>Comment Votes</a>
+
+    <div class="nav-section">Reference</div>
+    <a href="#schemas">Data Schemas</a>
+    <a href="#architecture">Architecture</a>
+    <a href="#tech">Tech Stack</a>
+    <a href="#env">Environment</a>
+  </nav>
+
+  <main>
+
+    <!-- AUTH -->
+    <section id="auth">
+      <h2 class="section-title">Authentication</h2>
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggle(this)">
+          <span class="method POST">POST</span>
+          <span class="endpoint-path">/api/auth/register</span>
+          <span class="chevron">▼</span>
+        </div>
+        <div class="endpoint-body">
+          <p class="desc">Register a new user. Returns the created user object (password excluded).</p>
+          <div class="sub-title">Request Body</div>
+          <pre><span class="key">"name"</span>:     <span class="str">"string"</span>  <span class="null">// required</span>
+<span class="key">"email"</span>:    <span class="str">"string"</span>  <span class="null">// required, must be unique</span>
+<span class="key">"password"</span>: <span class="str">"string"</span>  <span class="null">// required, stored as bcrypt hash (cost 10)</span></pre>
+          <div class="sub-title">Response 201</div>
+          <pre>{
+  <span class="key">"success"</span>: <span class="bool">true</span>,
+  <span class="key">"message"</span>: <span class="str">"User registered successfully"</span>,
+  <span class="key">"data"</span>: { <span class="key">"_id"</span>, <span class="key">"name"</span>, <span class="key">"email"</span>, <span class="key">"createdAt"</span>, <span class="key">"updatedAt"</span> }
+}</pre>
+          <div class="sub-title">Errors</div>
+          <pre><span class="num">409</span> — User already exists</pre>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggle(this)">
+          <span class="method POST">POST</span>
+          <span class="endpoint-path">/api/auth/login</span>
+          <span class="chevron">▼</span>
+        </div>
+        <div class="endpoint-body">
+          <p class="desc">Login and receive a JWT token (expires in 1 day).</p>
+          <div class="sub-title">Request Body</div>
+          <pre><span class="key">"email"</span>:    <span class="str">"string"</span>  <span class="null">// required</span>
+<span class="key">"password"</span>: <span class="str">"string"</span>  <span class="null">// required</span></pre>
+          <div class="sub-title">Response 200</div>
+          <pre>{
+  <span class="key">"success"</span>: <span class="bool">true</span>,
+  <span class="key">"data"</span>: {
+    <span class="key">"token"</span>: <span class="str">"eyJhbGci..."</span>,
+    <span class="key">"user"</span>: { <span class="key">"_id"</span>, <span class="key">"name"</span>, <span class="key">"email"</span> }
+  }
+}</pre>
+          <div class="sub-title">Errors</div>
+          <pre><span class="num">404</span> — User not found
+<span class="num">401</span> — Invalid credentials</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- THREADS -->
+    <section id="threads">
+      <h2 class="section-title">Threads</h2>
+      <p class="desc" style="margin-bottom:16px">All thread routes require <code>Authorization: Bearer &lt;token&gt;</code> header.</p>
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggle(this)">
+          <span class="method GET">GET</span>
+          <span class="endpoint-path">/api/threads</span>
+          <span class="lock-icon">🔒 auth</span>
+          <span class="chevron">▼</span>
+        </div>
+        <div class="endpoint-body">
+          <p class="desc">Returns all threads sorted by newest first. Author and subreddit are populated.</p>
+          <div class="sub-title">Response 200</div>
+          <pre>{
+  <span class="key">"success"</span>: <span class="bool">true</span>,
+  <span class="key">"data"</span>: [ <span class="null">/* Thread[] with populated author + subreddit */</span> ]
+}</pre>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggle(this)">
+          <span class="method GET">GET</span>
+          <span class="endpoint-path">/api/threads/:id</span>
+          <span class="lock-icon">🔒 auth</span>
+          <span class="chevron">▼</span>
+        </div>
+        <div class="endpoint-body">
+          <p class="desc">Fetch a single thread by MongoDB ObjectId. Author and subreddit are populated.</p>
+          <div class="sub-title">Errors</div>
+          <pre><span class="num">404</span> — Thread not found</pre>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggle(this)">
+          <span class="method POST">POST</span>
+          <span class="endpoint-path">/api/threads</span>
+          <span class="lock-icon">🔒 auth</span>
+          <span class="chevron">▼</span>
+        </div>
+        <div class="endpoint-body">
+          <p class="desc">Create a new thread. Author is taken from the JWT — not from the request body.</p>
+          <div class="sub-title">Request Body</div>
+          <pre><span class="key">"title"</span>:     <span class="str">"string"</span>     <span class="null">// required</span>
+<span class="key">"content"</span>:   <span class="str">"string"</span>     <span class="null">// required</span>
+<span class="key">"subreddit"</span>: <span class="str">"ObjectId"</span>   <span class="null">// required — Subreddit._id</span></pre>
+          <div class="sub-title">Response 201</div>
+          <pre>{
+  <span class="key">"success"</span>: <span class="bool">true</span>,
+  <span class="key">"data"</span>: { <span class="null">/* Thread with populated author.name + subreddit.name */</span> }
+}</pre>
+          <div class="sub-title">Errors</div>
+          <pre><span class="num">400</span> — title, content, or subreddit missing</pre>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggle(this)">
+          <span class="method PUT">PUT</span>
+          <span class="endpoint-path">/api/threads/:id</span>
+          <span class="lock-icon">🔒 auth</span>
+          <span class="chevron">▼</span>
+        </div>
+        <div class="endpoint-body">
+          <p class="desc">Update any fields on a thread. Uses Mongoose <code>runValidators: true</code>.</p>
+          <div class="sub-title">Request Body</div>
+          <pre><span class="null">// Any subset of Thread fields to update</span>
+<span class="key">"title"</span>:   <span class="str">"string"</span>  <span class="null">// optional</span>
+<span class="key">"content"</span>: <span class="str">"string"</span>  <span class="null">// optional</span></pre>
+          <div class="sub-title">Errors</div>
+          <pre><span class="num">404</span> — Thread not found</pre>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggle(this)">
+          <span class="method DELETE">DELETE</span>
+          <span class="endpoint-path">/api/threads/:id</span>
+          <span class="lock-icon">🔒 auth</span>
+          <span class="chevron">▼</span>
+        </div>
+        <div class="endpoint-body">
+          <p class="desc">Delete a thread by ID. Returns the deleted document.</p>
+          <div class="sub-title">Errors</div>
+          <pre><span class="num">404</span> — Thread not found</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- SUBREDDITS -->
+    <section id="subreddits">
+      <h2 class="section-title">Subreddits</h2>
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggle(this)">
+          <span class="method GET">GET</span>
+          <span class="endpoint-path">/api/subreddits</span>
+          <span class="lock-icon">🔒 auth</span>
+          <span class="chevron">▼</span>
+        </div>
+        <div class="endpoint-body">
+          <p class="desc">Returns all subreddits.</p>
+          <div class="sub-title">Errors</div>
+          <pre><span class="num">404</span> — No subreddits found</pre>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggle(this)">
+          <span class="method POST">POST</span>
+          <span class="endpoint-path">/api/subreddits</span>
+          <span class="lock-icon">🔒 auth</span>
+          <span class="chevron">▼</span>
+        </div>
+        <div class="endpoint-body">
+          <p class="desc">Create a new subreddit. Name must be globally unique.</p>
+          <div class="sub-title">Request Body</div>
+          <pre><span class="key">"name"</span>:        <span class="str">"string"</span>  <span class="null">// required, unique</span>
+<span class="key">"description"</span>: <span class="str">"string"</span>  <span class="null">// required</span></pre>
+          <div class="sub-title">Errors</div>
+          <pre><span class="num">400</span> — name or description missing
+<span class="num">409</span> — Subreddit name already exists</pre>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggle(this)">
+          <span class="method GET">GET</span>
+          <span class="endpoint-path">/api/subreddits/:id</span>
+          <span class="lock-icon">🔒 auth</span>
+          <span class="chevron">▼</span>
+        </div>
+        <div class="endpoint-body">
+          <p class="desc">Returns the subreddit and all its threads (threads sorted newest first, author populated).</p>
+          <div class="sub-title">Response 200</div>
+          <pre>{
+  <span class="key">"success"</span>: <span class="bool">true</span>,
+  <span class="key">"data"</span>: {
+    <span class="key">"subreddit"</span>: { <span class="null">/* Subreddit doc */</span> },
+    <span class="key">"threads"</span>:   [ <span class="null">/* Thread[] with populated author */</span> ]
+  }
+}</pre>
+          <div class="sub-title">Errors</div>
+          <pre><span class="num">404</span> — Subreddit not found</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMMENTS -->
+    <section id="comments">
+      <h2 class="section-title">Comments</h2>
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggle(this)">
+          <span class="method GET">GET</span>
+          <span class="endpoint-path">/api/comments/thread/:threadId</span>
+          <span class="lock-icon">🔒 auth</span>
+          <span class="chevron">▼</span>
+        </div>
+        <div class="endpoint-body">
+          <p class="desc">Returns all comments for a thread. User name is populated. Returns empty array (not 404) when no comments exist.</p>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggle(this)">
+          <span class="method POST">POST</span>
+          <span class="endpoint-path">/api/comments</span>
+          <span class="lock-icon">🔒 auth</span>
+          <span class="chevron">▼</span>
+        </div>
+        <div class="endpoint-body">
+          <p class="desc">Add a comment to a thread. User is taken from the JWT.</p>
+          <div class="sub-title">Request Body</div>
+          <pre><span class="key">"thread"</span>:  <span class="str">"ObjectId"</span>  <span class="null">// required — Thread._id</span>
+<span class="key">"content"</span>: <span class="str">"string"</span>    <span class="null">// required</span></pre>
+          <div class="sub-title">Response 201</div>
+          <pre>{
+  <span class="key">"success"</span>: <span class="bool">true</span>,
+  <span class="key">"data"</span>: { <span class="null">/* Comment with populated user.name */</span> }
+}</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- VOTES -->
+    <section id="votes">
+      <h2 class="section-title">Votes</h2>
+      <p class="desc" style="margin-bottom:16px">Voting is idempotent — voting the same direction twice is a no-op. Voting in the opposite direction switches the vote. <code>voteCount = upvotes - downvotes</code>.</p>
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggle(this)">
+          <span class="method POST">POST</span>
+          <span class="endpoint-path">/api/threads/:id/upvote</span>
+          <span class="lock-icon">🔒 auth</span>
+          <span class="chevron">▼</span>
+        </div>
+        <div class="endpoint-body">
+          <p class="desc">Upvote a thread. If user previously downvoted, that downvote is removed.</p>
+          <div class="sub-title">Response 200</div>
+          <pre>{
+  <span class="key">"data"</span>: { <span class="key">"_id"</span>, <span class="key">"upvotes"</span>: <span class="num">5</span>, <span class="key">"downvotes"</span>: <span class="num">1</span>, <span class="key">"voteCount"</span>: <span class="num">4</span> }
+}</pre>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggle(this)">
+          <span class="method POST">POST</span>
+          <span class="endpoint-path">/api/threads/:id/downvote</span>
+          <span class="lock-icon">🔒 auth</span>
+          <span class="chevron">▼</span>
+        </div>
+        <div class="endpoint-body">
+          <p class="desc">Downvote a thread. If user previously upvoted, that upvote is removed.</p>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggle(this)">
+          <span class="method POST">POST</span>
+          <span class="endpoint-path">/api/comments/:id/upvote</span>
+          <span class="lock-icon">🔒 auth</span>
+          <span class="chevron">▼</span>
+        </div>
+        <div class="endpoint-body">
+          <p class="desc">Upvote a comment. Returns the updated comment with populated user.name.</p>
+        </div>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-header" onclick="toggle(this)">
+          <span class="method POST">POST</span>
+          <span class="endpoint-path">/api/comments/:id/downvote</span>
+          <span class="lock-icon">🔒 auth</span>
+          <span class="chevron">▼</span>
+        </div>
+        <div class="endpoint-body">
+          <p class="desc">Downvote a comment.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCHEMAS -->
+    <section id="schemas">
+      <h2 class="section-title">Data Schemas</h2>
+      <div class="schema-grid">
+
+        <div class="schema-card">
+          <h4>User</h4>
+          <div class="field"><span class="field-name">_id</span><span class="field-type">ObjectId</span></div>
+          <div class="field"><span class="field-name">name</span><span class="field-type">String</span><span class="required-pill">required</span></div>
+          <div class="field"><span class="field-name">email</span><span class="field-type">String</span><span class="required-pill">unique</span></div>
+          <div class="field"><span class="field-name">password</span><span class="field-type">String (hashed)</span></div>
+          <div class="field"><span class="field-name">createdAt</span><span class="field-type">Date</span></div>
+          <div class="field"><span class="field-name">updatedAt</span><span class="field-type">Date</span></div>
+        </div>
+
+        <div class="schema-card">
+          <h4>Thread</h4>
+          <div class="field"><span class="field-name">_id</span><span class="field-type">ObjectId</span></div>
+          <div class="field"><span class="field-name">title</span><span class="field-type">String</span><span class="required-pill">required</span></div>
+          <div class="field"><span class="field-name">content</span><span class="field-type">String</span><span class="required-pill">required</span></div>
+          <div class="field"><span class="field-name">author</span><span class="field-type">→ User</span></div>
+          <div class="field"><span class="field-name">subreddit</span><span class="field-type">→ Subreddit</span></div>
+          <div class="field"><span class="field-name">upvotes</span><span class="field-type">Number (default 0)</span></div>
+          <div class="field"><span class="field-name">downvotes</span><span class="field-type">Number (default 0)</span></div>
+          <div class="field"><span class="field-name">voteCount</span><span class="field-type">Number (default 0)</span></div>
+          <div class="field"><span class="field-name">upvotedBy</span><span class="field-type">ObjectId[]</span></div>
+          <div class="field"><span class="field-name">downvotedBy</span><span class="field-type">ObjectId[]</span></div>
+          <div class="field"><span class="field-name">createdAt</span><span class="field-type">Date</span></div>
+        </div>
+
+        <div class="schema-card">
+          <h4>Subreddit</h4>
+          <div class="field"><span class="field-name">_id</span><span class="field-type">ObjectId</span></div>
+          <div class="field"><span class="field-name">name</span><span class="field-type">String</span><span class="required-pill">unique</span></div>
+          <div class="field"><span class="field-name">description</span><span class="field-type">String</span></div>
+          <div class="field"><span class="field-name">author</span><span class="field-type">→ User</span></div>
+          <div class="field"><span class="field-name">createdAt</span><span class="field-type">Date</span></div>
+        </div>
+
+        <div class="schema-card">
+          <h4>Comment</h4>
+          <div class="field"><span class="field-name">_id</span><span class="field-type">ObjectId</span></div>
+          <div class="field"><span class="field-name">thread</span><span class="field-type">→ Thread</span></div>
+          <div class="field"><span class="field-name">user</span><span class="field-type">→ User</span></div>
+          <div class="field"><span class="field-name">content</span><span class="field-type">String</span><span class="required-pill">required</span></div>
+          <div class="field"><span class="field-name">upvotedBy</span><span class="field-type">ObjectId[]</span></div>
+          <div class="field"><span class="field-name">downvotedBy</span><span class="field-type">ObjectId[]</span></div>
+          <div class="field"><span class="field-name">voteCount</span><span class="field-type">Number (default 0)</span></div>
+          <div class="field"><span class="field-name">createdAt</span><span class="field-type">Date</span></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ARCHITECTURE -->
+    <section id="architecture">
+      <h2 class="section-title">Architecture</h2>
+      <div class="arch-flow">
+<span class="step">main.js</span>
+  └─ dotenv.config() → connectToDB() → startServer()
+     <span class="arrow">↓</span>
+<span class="step">src/app.js</span>   <span class="note">Express middleware stack</span>
+  ├─ helmet()          <span class="note">security headers</span>
+  ├─ rateLimit()       <span class="note">100 req / 15 min / IP</span>
+  ├─ cors()
+  ├─ express.json()    <span class="note">10 MB limit</span>
+  └─ routes mounted
+     <span class="arrow">↓</span>
+<span class="step">routes/*.js</span>  <span class="note">→ optionally applies authHandler →</span>
+     <span class="arrow">↓</span>
+<span class="step">middleware/authHandler.js</span>
+  └─ verify JWT → User.findById → req.user = { userId }
+     <span class="arrow">↓</span>
+<span class="step">controllers/*.js</span>   <span class="note">parse req, validate input, call service</span>
+     <span class="arrow">↓</span>
+<span class="step">services/*.js</span>      <span class="note">all DB logic lives here</span>
+     <span class="arrow">↓</span>
+<span class="step">models/*.js</span>        <span class="note">Mongoose schemas → MongoDB</span>
+     <span class="arrow">↓</span>
+<span class="step">errorHandler</span>       <span class="note">catches any throw, returns { success:false, message, stack? }</span>
+      </div>
+    </section>
+
+    <!-- TECH STACK -->
+    <section id="tech">
+      <h2 class="section-title">Tech Stack</h2>
+      <div class="stack-grid">
+        <div class="stack-item"><div class="tech">Express</div><div class="ver">5.1.0</div></div>
+        <div class="stack-item"><div class="tech">Mongoose</div><div class="ver">8.16.0</div></div>
+        <div class="stack-item"><div class="tech">jsonwebtoken</div><div class="ver">9.0.2</div></div>
+        <div class="stack-item"><div class="tech">bcryptjs</div><div class="ver">3.0.2</div></div>
+        <div class="stack-item"><div class="tech">Helmet</div><div class="ver">8.1.0</div></div>
+        <div class="stack-item"><div class="tech">express-rate-limit</div><div class="ver">7.5.1</div></div>
+        <div class="stack-item"><div class="tech">Vitest</div><div class="ver">3.2.4 (tests)</div></div>
+        <div class="stack-item"><div class="tech">Supertest</div><div class="ver">7.1.4 (tests)</div></div>
+        <div class="stack-item"><div class="tech">Nodemon</div><div class="ver">3.1.10 (dev)</div></div>
+        <div class="stack-item"><div class="tech">Prettier</div><div class="ver">3.6.2 (format)</div></div>
+      </div>
+    </section>
+
+    <!-- ENV -->
+    <section id="env">
+      <h2 class="section-title">Environment Variables</h2>
+      <table class="env-table">
+        <thead>
+          <tr>
+            <th>Variable</th>
+            <th>Example</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>MONGODB_URI</td>
+            <td>mongodb://localhost:27017/threadhive</td>
+            <td><span class="required-pill">required</span></td>
+          </tr>
+          <tr>
+            <td>JWT_SECRET</td>
+            <td>your-super-secret-key</td>
+            <td><span class="required-pill">required</span> &nbsp; used for signing/verifying tokens</td>
+          </tr>
+          <tr>
+            <td>PORT</td>
+            <td>3000</td>
+            <td><span class="optional-pill">optional</span> &nbsp; defaults to 3000</td>
+          </tr>
+          <tr>
+            <td>NODE_ENV</td>
+            <td>development</td>
+            <td><span class="optional-pill">optional</span> &nbsp; set to <code>development</code> to include stack traces in error responses</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+  </main>
+</div>
+
+<script>
+  function toggle(header) {
+    const body = header.nextElementSibling;
+    const chevron = header.querySelector('.chevron');
+    const isOpen = body.classList.contains('open');
+    body.classList.toggle('open', !isOpen);
+    chevron.classList.toggle('open', !isOpen);
+  }
+</script>
+
+</body>
+</html>
